@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>ID Card</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 100%;
+        height: 100dvh;
+        font-family: Arial, sans-serif;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* === IMAGE SECTION (Top 75%) === */
+      .top-image {
+        height: 75vh;
+        height: 75dvh; /* mobile safe */
+        width: 100%;
+        background-image: url("../idcards/AI-52.jpg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+      }
+
+      /* === BUTTON AREA (Bottom 25%) === */
+      .bottom-area {
+        height: 25vh;
+        height: 25dvh;
+        width: 100%;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 12px 12px 0 0;
+      }
+
+      .btn {
+        padding: 12px 20px;
+        width: 90%;
+        max-width: 420px;
+        background: #0b76d8;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        text-align: center;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- TOP 3/4 IMAGE -->
+    <div class="top-image"></div>
+
+    <!-- BOTTOM BUTTON AREA -->
+    <div class="bottom-area">
+      <a
+        class="btn"
+        href="https://drive.google.com/uc?export=download&id=1jXmVzAwJhiIVNqT1sKieii_0-xb5qwpd"
+        download
+      >
+        Download
+      </a>
+
+      <a class="btn" style="background: #333" href="/Freshers/index.html"
+        >Back</a
+      >
+    </div>
+  </body>
+</html>
+

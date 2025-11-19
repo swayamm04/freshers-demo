@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code Scanner</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a2a6c, #2a3a7c);
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      margin-top: 20px;
+    }
+    
+    header {
+      background: #1a2a6c;
+      color: white;
+      padding: 25px 20px;
+      text-align: center;
+      position: relative;
+    }
+    
+    header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    
+    header p {
+      font-size: 1rem;
+      opacity: 0.9;
+      font-weight: 300;
+    }
+    
+    .scanner-section {
+      padding: 25px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    #reader {
+      width: 100%;
+      max-width: 300px;
+      height: 300px;
+      margin: 0 auto 25px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      display: none;
+      position: relative;
+    }
+    
+    .scanner-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 2px solid #1a2a6c;
+      border-radius: 12px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    
+    .scanner-line {
+      position: absolute;
+      width: 100%;
+      height: 3px;
+      background: #1a2a6c;
+      top: 50%;
+      animation: scan 2s linear infinite;
+      box-shadow: 0 0 10px rgba(26, 42, 108, 0.5);
+    }
+    
+    @keyframes scan {
+      0% { top: 10%; }
+      50% { top: 90%; }
+      100% { top: 10%; }
+    }
+    
+    .scan-btn {
+      background: linear-gradient(to right, #1a2a6c, #2a3a7c);
+      color: white;
+      border: none;
+      padding: 16px 30px;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 5px 15px rgba(26, 42, 108, 0.3);
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+    }
+    
+    .scan-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(26, 42, 108, 0.4);
+    }
+    
+    .scan-btn:active {
+      transform: translateY(1px);
+    }
+    
+    .output-section {
+      width: 100%;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      margin-top: 15px;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    #output {
+      text-align: center;
+      font-size: 1rem;
+      color: #333;
+      line-height: 1.5;
+    }
+    
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ddd;
+    }
+    
+    .status-dot.active {
+      background: #4CAF50;
+      animation: pulse 1.5s infinite;
+    }
+    
+    .status-dot.idle {
+      background: #FF9800;
+    }
+    
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+    
+    .instructions {
+      background: #e9ecef;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+      font-size: 0.9rem;
+      text-align: center;
+      color: #555;
+    }
+    
+    .instructions h3 {
+      margin-bottom: 8px;
+      color: #1a2a6c;
+    }
+    
+    .idle-state {
+      text-align: center;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .idle-icon {
+      font-size: 3rem;
+      color: #1a2a6c;
+      margin-bottom: 10px;
+    }
+    
+    .idle-state h3 {
+      color: #1a2a6c;
+      margin-bottom: 10px;
+    }
+    
+    .idle-state p {
+      color: #666;
+      line-height: 1.5;
+    }
+    
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.85rem;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 500px) {
+      .container {
+        border-radius: 15px;
+      }
+      
+      header {
+        padding: 20px 15px;
+      }
+      
+      header h1 {
+        font-size: 1.5rem;
+      }
+      
+      .scanner-section {
+        padding: 20px 15px;
+      }
+      
+      #reader {
+        height: 250px;
+      }
+      
+      .idle-icon {
+        font-size: 2.5rem;
+      }
+    }
+    
+    @media (max-width: 350px) {
+      #reader {
+        height: 220px;
+      }
+      
+      .scan-btn {
+        padding: 14px 25px;
+        font-size: 1rem;
+      }
+    }
+  </style>
+  
+  <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>QR Code Scanner</h1>
+      <p>Scan your QR code provided for entry.</p>
+    </header>
+    
+    <div class="scanner-section">
+      <!-- Idle State -->
+      <div class="idle-state" id="idleState">
+        <div class="idle-icon">
+          <i class="fas fa-qrcode"></i>
+        </div>
+        <h3>Ready to Scan</h3>
+        <p>Click the button below to start scanning QR code</p>
+      </div>
+      
+      <button class="scan-btn" id="scanBtn">
+        <i class="fas fa-camera"></i>
+        Start Scanning
+      </button>
+      
+      <div id="reader">
+        <div class="scanner-overlay">
+          <div class="scanner-line"></div>
+        </div>
+      </div>
+      
+      <div class="output-section">
+        <div id="output">Scanner is ready</div>
+        <div class="status-indicator">
+          <div class="status-dot idle"></div>
+          <span>Scanner idle - Ready to start</span>
+        </div>
+      </div>
+      
+      <div class="instructions">
+        <h3>How to scan</h3>
+        <p>Position the QR code within the frame. Make sure it's well-lit and clearly visible.</p>
+      </div>
+    </div>
+  </div>
+  
+  
+
+  <script>
+    const scanBtn = document.getElementById("scanBtn");
+    const reader = document.getElementById("reader");
+    const output = document.getElementById("output");
+    const statusDot = document.querySelector(".status-dot");
+    const statusText = document.querySelector(".status-indicator span");
+    const idleState = document.getElementById("idleState");
+    const idRegex = /\bAI-\d{2}\b/i;
+    let html5Qr;
+
+    scanBtn.addEventListener("click", () => {
+      scanBtn.style.display = "none";
+      reader.style.display = "block";
+      idleState.style.display = "none";
+      statusDot.classList.remove("idle");
+      statusDot.classList.add("active");
+      statusText.textContent = "Scanner active - Point camera at QR code";
+
+      html5Qr = new Html5Qrcode("reader");
+
+      html5Qr.start(
+        { facingMode: "environment" }, 
+        { fps: 10, qrbox: 250 },
+        (decodedText) => {
+          output.innerHTML = `<strong>Scanned:</strong> ${decodedText}`;
+          output.style.color = "#1a2a6c";
+
+          let match = decodedText.match(idRegex);
+          if (match) {
+            let id = match[0].toUpperCase();
+            output.innerHTML = `<strong>Valid ID detected:</strong> ${id}<br>Redirecting...`;
+            output.style.color = "#4CAF50";
+            
+            html5Qr.stop().then(() => {
+              // Simulate a short delay before redirecting
+              setTimeout(() => {
+                window.location.href = "profiles/" + id + ".html";
+              }, 1500);
+            }).catch(err => {
+              console.error("Failed to stop scanner:", err);
+            });
+          } else {
+            output.innerHTML = `<strong>Invalid QR Code</strong><br>No valid employee ID found.`;
+            output.style.color = "#F44336";
+            
+            // Reset after 3 seconds
+            setTimeout(() => {
+              output.innerHTML = "Ready to scan again";
+              output.style.color = "#333";
+            }, 3000);
+          }
+        },
+        (errorMessage) => {
+          // Ignore scanning errors - they happen frequently during scanning
+        }
+      ).catch(err => {
+        output.innerHTML = `<strong>Camera Error:</strong> ${err}`;
+        output.style.color = "#F44336";
+        statusDot.classList.remove("active");
+        statusDot.classList.add("idle");
+        statusText.textContent = "Scanner error";
+        
+        // Show the scan button again
+        scanBtn.style.display = "flex";
+        reader.style.display = "none";
+        idleState.style.display = "flex";
+      });
+    });
+  </script>
+</body>
+</html>
